@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Comparador OSB: PROD contra QA</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6f8;--card:#fff;--ink:#17232d;--dim:#566876;--line:#cdd8df;--add:#d9f2df;--del:#fbdcdc;--acc:#0b6e8a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111a21;--card:#18242d;--ink:#e3ecf2;--dim:#9db0bd;--line:#31424f;--add:#173f27;--del:#4a2226;--acc:#5cc4e0}}
+body{margin:0 auto;max-width:70rem;padding:1rem;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:2rem}
+label{display:inline-block;margin:0 1rem .5rem 0}
+button{font:inherit;padding:.4rem 1rem;background:var(--acc);color:var(--card);border:0;border-radius:4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:4px;margin:.4rem 0;padding:.4rem .7rem}
+summary{cursor:pointer;overflow-wrap:anywhere}
+pre{overflow-x:auto;font:13px/1.45 Consolas,monospace}
+pre div{white-space:pre;min-height:1.45em}.a{background:var(--add)}.d{background:var(--del)}.s,p{color:var(--dim)}
+</style></head><body>
+<h1>Comparador OSB: PROD contra QA</h1>
+<p>Elige los dos .jar (o dos archivos sueltos). Se procesan en tu navegador; la página no envía nada.</p>
+<label>PROD <input type="file" id="p"></label>
+<label>QA <input type="file" id="q"></label>
+<button id="go">Comparar</button>
+<div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+
+async function read(file){
+  const buf=await file.arrayBuffer(), v=new DataView(buf), dec=new TextDecoder();
+  if(!/\.(jar|sbar|zip)$/i.test(file.name)) return new Map([['archivo',dec.decode(buf)]]);
+  let end=buf.byteLength-22;
+  while(end>=0&&v.getUint32(end,true)!==0x06054b50)end--;
+  if(end<0)throw Error(file.name+' no parece un jar válido');
+  let pos=v.getUint32(end+16,true);const files=new Map();
+  for(let i=v.getUint16(end+10,true);i>0;i--){
+    const method=v.getUint16(pos+10,true),size=v.getUint32(pos+20,true),n=v.getUint16(pos+28,true),
+      skip=v.getUint16(pos+30,true)+v.getUint16(pos+32,true),off=v.getUint32(pos+42,true),
+      name=dec.decode(new Uint8Array(buf,pos+46,n));
+    pos+=46+n+skip;
+    if(name.endsWith('/'))continue;
+    const start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true);
+    let data=new Uint8Array(buf,start,size);
+    if(method===8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    files.set(name,/\.class$/i.test(name)?'binario '+data.length+' bytes, huella '+hash(data.join()):dec.decode(data));
+  }
+  return files;
+}
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h>>>0}
+const clean=t=>t.split('\n').map(l=>l.trim().replace(/\s+/g,' ')).filter(l=>l&&!/^_[A-Za-z]+Id-/.test(l));
+
+// Convierte XML en un árbol sin prefijos, IDs ni declaraciones de namespace
+function tree(x){
+  const attrs=[...x.attributes].filter(a=>a.prefix!=='xmlns'&&a.name!=='xmlns'&&!/^_[A-Za-z]+Id-/.test(a.value))
+    .map(a=>a.localName+'="'+a.value+'"').sort();
+  const kids=[...x.children].map(tree).filter(Boolean);
+  const text=x.children.length?[]:clean(x.textContent);
+  if(/^(id|_?ActionId)$/i.test(x.localName)&&!text.length&&!kids.length)return null;
+  const lines=[[x.localName,...attrs].join(' ')];
+  if(text.length===1)lines[0]+=': '+text[0];
+  else text.forEach(t=>lines.push('  '+t));
+  kids.forEach(k=>k.lines.forEach(l=>lines.push('  '+l)));
+  return {tag:x.localName,name:x.getAttribute('name'),kids,lines,sig:lines.join('\n'),
+    body:lines.slice(1).join('\n'),count:1+kids.reduce((s,k)=>s+k.count,0)};
+}
+function parse(src){
+  if(!src.trimStart().startsWith('<'))return null;
+  const d=new DOMParser().parseFromString(src,'application/xml');
+  return d.querySelector('parsererror')?null:tree(d.documentElement);
+}
+function walk(n,fn,path=[]){if(!n)return;fn(n,path);const next=n.name?[...path,n.name]:path;n.kids.forEach(k=>walk(k,fn,next))}
+
+// Diferencias línea por línea
+function diff(a,b){
+  let s=0;while(s<a.length&&s<b.length&&a[s]===b[s])s++;
+  let e=0;while(e<a.length-s&&e<b.length-s&&a[a.length-1-e]===b[b.length-1-e])e++;
+  const x=a.slice(s,a.length-e),y=b.slice(s,b.length-e),out=a.slice(0,s).map(l=>[' ',l]);
+  if(x.length*y.length>9e6){x.forEach(l=>out.push(['-',l]));y.forEach(l=>out.push(['+',l]))}
+  else{
+    const t=Array.from({length:x.length+1},()=>new Uint32Array(y.length+1));
+    for(let i=x.length-1;i>=0;i--)for(let j=y.length-1;j>=0;j--)
+      t[i][j]=x[i]===y[j]?t[i+1][j+1]+1:Math.max(t[i+1][j],t[i][j+1]);
+    let i=0,j=0;
+    while(i<x.length||j<y.length){
+      if(i<x.length&&j<y.length&&x[i]===y[j]){out.push([' ',x[i]]);i++;j++}
+      else if(j>=y.length||(i<x.length&&t[i+1][j]>=t[i][j+1]))out.push(['-',x[i++]]);
+      else out.push(['+',y[j++]]);
+    }
+  }
+  return out.concat(a.slice(a.length-e).map(l=>[' ',l]));
+}
+function showDiff(d){
+  const pre=el('pre');let last=-1;
+  d.forEach((r,i)=>{
+    if(!d.slice(Math.max(0,i-3),i+4).some(z=>z[0]!==' '))return;
+    if(i>last+1)pre.append(el('div','  ···','s'));
+    pre.append(el('div',r[0]+' '+r[1],r[0]==='+'?'a':r[0]==='-'?'d':''));last=i;
+  });
+  return pre;
+}
+function box(parent,title,content){const d=el('details');d.append(el('summary',title));if(content)d.append(content);parent.append(d);return d}
+
+function stages(root){const list=[];walk(root,(n,p)=>{if(n.tag==='stage')list.push({n,name:n.name||'(sin nombre)',path:p.join(' > ')})});return list}
+function compareStages(A,B,into){
+  const a=stages(A),b=stages(B),used=new Set(),pairs=[];
+  const match=test=>b.forEach(y=>{if(y.from)return;const x=a.find(x=>!used.has(x)&&test(x,y));if(x){y.from=x;used.add(x)}});
+  match((x,y)=>x.n.sig===y.n.sig&&x.path===y.path);
+  match((x,y)=>x.n.sig===y.n.sig);
+  match((x,y)=>x.n.body===y.n.body);
+  match((x,y)=>x.name===y.name&&x.path===y.path);
+  match((x,y)=>x.name===y.name);
+  // Los que conservan el orden relativo no cuentan como movidos
+  const m=b.filter(y=>y.from),order=m.map(y=>String(a.indexOf(y.from)));
+  const sorted=[...order].sort((i,j)=>i-j),kept=new Set(diff(order,sorted).filter(r=>r[0]===' ').map(r=>r[1]));
+  b.forEach(y=>{
+    const x=y.from,where=y.path?' en '+y.path:'';
+    if(!x)return box(into,'NUEVO stage: '+y.name+where,el('pre',y.n.sig));
+    const tags=[];
+    if(x.n.body!==y.n.body)tags.push('MODIFICADO');
+    if(x.name!==y.name)tags.push('RENOMBRADO (antes '+x.name+')');
+    if(x.path!==y.path||!kept.has(String(a.indexOf(x))))tags.push('MOVIDO'+(x.path!==y.path?' (antes en '+(x.path||'raíz')+')':' de posición'));
+    if(tags.length)box(into,tags.join(', ')+': '+y.name+where,x.n.body!==y.n.body?showDiff(diff(x.n.lines,y.n.lines)):null);
+  });
+  a.filter(x=>!used.has(x)).forEach(x=>box(into,'ELIMINADO stage: '+x.name,el('pre',x.n.sig)));
+}
+
+function repeated(root,into){
+  const groups=new Map(),exprs=new Map();
+  walk(root,(n,p)=>{
+    if(n.count>=4){const g=groups.get(n.sig)||{n,at:[]};g.at.push(p.join(' > ')||'raíz');groups.set(n.sig,g)}
+    if(n.tag==='xqueryText'&&n.sig.length>80&&!exprs.has(n.sig))exprs.set(n.sig,{n,at:p.join(' > ')});
+  });
+  const dup=[...groups.values()].filter(g=>g.at.length>1).sort((x,y)=>y.n.count-x.n.count),shown=[];
+  dup.forEach(g=>{
+    if(shown.some(s=>s.n.sig.includes(g.n.lines.join('\n  '))||s.n.lines.map(l=>l.trim()).join('\n').includes(g.n.lines.map(l=>l.trim()).join('\n'))))return;
+    shown.push(g);
+    box(into,'Bloque '+g.n.tag+' repetido '+g.at.length+' veces: '+[...new Set(g.at)].join(' | '),el('pre',g.n.sig));
+  });
+  const list=[...exprs.values()].slice(0,200);let found=0;
+  list.forEach((x,i)=>list.slice(i+1).forEach(y=>{
+    if(found>=20)return;
+    const d=diff(x.n.lines,y.n.lines),same=d.filter(r=>r[0]===' ').length;
+    if(same>2&&2*same/(x.n.lines.length+y.n.lines.length)>=.75){found++;box(into,'XQuery casi igual: '+x.at+' y '+y.at,showDiff(d))}
+  }));
+}
+
+$('go').onclick=async()=>{
+  const out=$('out'),p=$('p').files[0],q=$('q').files[0];
+  out.textContent='';
+  if(!p||!q){out.append(el('p','Falta elegir el archivo de PROD o el de QA.'));return}
+  try{
+    const A=await read(p),B=await read(q);let same=0,changed=0;
+    const info=el('p');out.append(info);
+    [...new Set([...A.keys(),...B.keys()])].sort().forEach(name=>{
+      const a=A.get(name),b=B.get(name);
+      if(a===undefined){changed++;box(out,'ARCHIVO NUEVO: '+name,el('pre',b));return}
+      if(b===undefined){changed++;box(out,'ARCHIVO ELIMINADO: '+name,el('pre',a));return}
+      const x=parse(a),y=parse(b),la=x?x.lines:clean(a),lb=y?y.lines:clean(b);
+      if(la.join('\n')===lb.join('\n')){same++;return}
+      changed++;
+      const f=box(out,'MODIFICADO: '+name);
+      if(x&&y&&(stages(x).length||stages(y).length)){
+        compareStages(x,y,f);
+        box(f,'Ver todas las diferencias del archivo',showDiff(diff(la,lb)));
+      }else f.append(showDiff(diff(la,lb)));
+    });
+    info.textContent=changed+' archivos con cambios y '+same+' iguales una vez quitado el ruido.';
+    out.append(el('h2','Código repetido en QA'));
+    let any=false;
+    B.forEach((src,name)=>{
+      const t=parse(src);if(!t)return;
+      const tmp=el('div');repeated(t,tmp);
+      if(tmp.children.length){any=true;const f=box(out,name);f.append(...tmp.children)}
+    });
+    if(!any)out.append(el('p','No se encontraron bloques repetidos.'));
+  }catch(e){out.append(el('p','No se pudo comparar: '+e.message))}
+};
+</script>
+</body></html>
