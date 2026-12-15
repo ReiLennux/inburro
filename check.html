@@ -20,6 +20,8 @@ pre div{white-space:pre;min-height:1.45em}.a{background:var(--add)}.d{background
 <label>PROD <input type="file" id="p"></label>
 <label>QA <input type="file" id="q"></label>
 <button id="go">Comparar</button>
+<p><label>Rastrear en QA <input id="name" placeholder="type, variable, xquery..."></label><button id="find">Rastrear</button></p>
+<div id="res"></div>
 <div id="out"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -50,6 +52,7 @@ const clean=t=>t.split('\n').map(l=>l.trim().replace(/\s+/g,' ')).filter(l=>l&&!
 
 // Convierte XML en un árbol sin prefijos, IDs ni declaraciones de namespace
 function tree(x){
+  if(x.localName==='report')return null; // reportes internos: no se revisan
   const attrs=[...x.attributes].filter(a=>a.prefix!=='xmlns'&&a.name!=='xmlns'&&!/^_[A-Za-z]+Id-/.test(a.value))
     .map(a=>a.localName+'="'+a.value+'"').sort();
   const kids=[...x.children].map(tree).filter(Boolean);
@@ -112,28 +115,32 @@ function compareStages(A,B,into){
   const m=b.filter(y=>y.from),order=m.map(y=>String(a.indexOf(y.from)));
   const sorted=[...order].sort((i,j)=>i-j),kept=new Set(diff(order,sorted).filter(r=>r[0]===' ').map(r=>r[1]));
   b.forEach(y=>{
-    const x=y.from,where=y.path?' en '+y.path:'';
+    const x=y.from,where=y.path?' en '+y.path:'',ia=a.indexOf(x),ib=b.indexOf(y),prev=(l,i)=>i>0?'después de "'+l[i-1].name+'"':'al inicio';
     if(!x)return box(into,'NUEVO stage: '+y.name+where,el('pre',y.n.sig));
     const tags=[];
-    if(x.n.body!==y.n.body)tags.push('MODIFICADO');
+    if(x.n.body!==y.n.body)tags.push('CONTENIDO CAMBIADO (- quitado, + agregado)');
     if(x.name!==y.name)tags.push('RENOMBRADO (antes '+x.name+')');
-    if(x.path!==y.path||!kept.has(String(a.indexOf(x))))tags.push('MOVIDO'+(x.path!==y.path?' (antes en '+(x.path||'raíz')+')':' de posición'));
-    if(tags.length)box(into,tags.join(', ')+': '+y.name+where,x.n.body!==y.n.body?showDiff(diff(x.n.lines,y.n.lines)):null);
+    if(x.path!==y.path||!kept.has(String(a.indexOf(x))))tags.push('MOVIDO (contenido igual): antes era el stage nº '+(ia+1)+' de '+a.length+', '+prev(a,ia)+(x.path!==y.path?', dentro de "'+(x.path||'raíz')+'"':'')+'; ahora es el nº '+(ib+1)+' de '+b.length+', '+prev(b,ib)+(x.path!==y.path?', dentro de "'+(y.path||'raíz')+'"':''));
+    if(tags.length)box(into,'Stage "'+y.name+'"'+where+' → '+tags.join(' | '),x.n.body!==y.n.body?showDiff(diff(x.n.lines,y.n.lines)):null);
   });
   a.filter(x=>!used.has(x)).forEach(x=>box(into,'ELIMINADO stage: '+x.name,el('pre',x.n.sig)));
 }
 
+// Forma del bloque: iguales aunque cambien nombres, IDs y variables
+const shape=t=>t.replace(/\b(name|id|varName|ref)="[^"]*"/g,(m,k)=>k+'="·"')
+  .replace(/^(\s*varName): .*$/gm,'$1: ·').replace(/\$[\w.-]+/g,()=>'$·');
 function repeated(root,into){
   const groups=new Map(),exprs=new Map();
   walk(root,(n,p)=>{
-    if(n.count>=4){const g=groups.get(n.sig)||{n,at:[]};g.at.push(p.join(' > ')||'raíz');groups.set(n.sig,g)}
+    if(n.count>=4){const k=shape(n.sig),g=groups.get(k)||{n,at:[],sigs:new Set()};g.sigs.add(n.sig);g.at.push((n.name?n.name+' en ':'')+(p.join(' > ')||'raíz'));groups.set(k,g)}
     if(n.tag==='xqueryText'&&n.sig.length>80&&!exprs.has(n.sig))exprs.set(n.sig,{n,at:p.join(' > ')});
   });
   const dup=[...groups.values()].filter(g=>g.at.length>1).sort((x,y)=>y.n.count-x.n.count),shown=[];
   dup.forEach(g=>{
     if(shown.some(s=>s.n.sig.includes(g.n.lines.join('\n  '))||s.n.lines.map(l=>l.trim()).join('\n').includes(g.n.lines.map(l=>l.trim()).join('\n'))))return;
     shown.push(g);
-    box(into,'Bloque '+g.n.tag+' repetido '+g.at.length+' veces: '+[...new Set(g.at)].join(' | '),el('pre',g.n.sig));
+    const first=g.n.sig.split('\n'),extra=[...g.sigs].slice(1).map(x=>'\n--- variante: solo lo que cambia ---\n'+only(x.split('\n'),first).join('\n')+'\n(antes:)\n'+only(first,x.split('\n')).join('\n')).join('\n');
+    box(into,'Bloque '+g.n.tag+' x'+g.at.length+(g.sigs.size>1?' (igual salvo nombres/variables)':' (idéntico)')+': '+g.at.join(' | '),el('pre',g.n.sig+extra));
   });
   const list=[...exprs.values()].slice(0,200);let found=0;
   list.forEach((x,i)=>list.slice(i+1).forEach(y=>{
@@ -143,26 +150,69 @@ function repeated(root,into){
   }));
 }
 
+const RULES=[
+  ['Destino o URL',/https?:\/\/(?!www\.w3\.org|schemas\.|xmlns\.)|\b(route|wsCallout)\b/i],
+  ['Java',/javaCallout/i],
+  ['SQL',/execute-sql/i],
+  ['Log',/^log\b/i],
+  ['Posible secreto',/passw|contrase|token|secret|api[-_]?key|authorization/i],
+  ['Validación',/^validate\b|matches\s*\(|\bpattern\b|maxLength/i]];
+let QA=new Map();
+const linesOf=src=>{const t=parse(src);return t?t.lines:clean(src)};
+// Líneas de "from" que no están en "to": mover un bloque no cuenta
+function only(from,to){
+  const n=new Map();to.forEach(l=>n.set(l.trim(),(n.get(l.trim())||0)+1));
+  return from.map(l=>l.trim()).filter(l=>{const c=n.get(l);if(c){n.set(l,c-1);return false}return true});
+}
+function alerts(file,a,b,into){
+  const rows=[];
+  [['+',only(b,a)],['-',only(a,b)]].forEach(([sign,lines])=>RULES.forEach(([rule,re])=>
+    lines.filter(l=>re.test(l)).forEach(l=>rows.push(sign+' ['+rule+'] '+l))));
+  if(rows.length)box(into,file+' ('+rows.length+')',el('pre',rows.join('\n')));
+}
+$('find').onclick=()=>{
+  const res=$('res'),q=$('name').value.trim().replace(/^\$/,'');res.textContent='';
+  if(!QA.size||!q){res.append(el('p','Primero compara los archivos y escribe un nombre.'));return}
+  const x=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),word=new RegExp('(?<![\\w-])'+x+'(?![\\w-])','i'),
+    def=new RegExp('^(element|complexType|simpleType|stage|message|operation|part|attribute)\\b.* name="'+x+'"|^varName>\\s*\\$?'+x+'\\s*<|(let|variable)\\s+\\$'+x+'(?![\\w-])|function\\s+([\\w-]+:)?'+x+'\\s*\\(','i'),
+    defs=[],uses=[];
+  QA.forEach((src,file)=>{
+    const base=file.split('/').pop().replace(/\.[^.]+$/,'');
+    if(base.toLowerCase()===q.toLowerCase())defs.push(file+' (el archivo se llama así)');
+    const stack=[];
+    src.split('\n').forEach((raw,i)=>{
+      const l=raw.trim().replace(/^<\/?(?:[\w.-]+:)?/,m=>m.replace(/[\w.-]+:/,'')),depth=raw.length-raw.trimStart().length;
+      while(stack.length&&stack.at(-1).depth>=depth)stack.pop();
+      const s=l.match(/^stage\b.*name="([^"]*)"/);if(s)stack.push({depth,name:s[1]});
+      if(word.test(l)){
+        const isDef=def.test(l);
+        (isDef?defs:uses).push(file+' línea '+(i+1)+(stack.length?' (dentro del stage "'+stack.at(-1).name+'")':'')+'\n      '+raw.trim().slice(0,160));
+      }
+    });
+  });
+  [['Dónde se declara o define',defs],['Dónde se usa o se llama',uses]].forEach(([t,list])=>box(res,t+' ('+list.length+')',el('pre',list.slice(0,200).join('\n')||'Sin resultados')).open=true);
+};
 $('go').onclick=async()=>{
   const out=$('out'),p=$('p').files[0],q=$('q').files[0];
   out.textContent='';
   if(!p||!q){out.append(el('p','Falta elegir el archivo de PROD o el de QA.'));return}
   try{
     const A=await read(p),B=await read(q);let same=0,changed=0;
-    const info=el('p');out.append(info);
+    QA=B;const info=el('p'),sum=el('div');out.append(info,el('h2','Revisa primero (+ agregado, - quitado)'),sum,el('h2','Todos los cambios'));
     [...new Set([...A.keys(),...B.keys()])].sort().forEach(name=>{
       const a=A.get(name),b=B.get(name);
-      if(a===undefined){changed++;box(out,'ARCHIVO NUEVO: '+name,el('pre',b));return}
-      if(b===undefined){changed++;box(out,'ARCHIVO ELIMINADO: '+name,el('pre',a));return}
+      if(a===undefined){changed++;alerts(name,[],linesOf(b),sum);box(out,'ARCHIVO NUEVO: '+name,el('pre',b));return}
+      if(b===undefined){changed++;alerts(name,linesOf(a),[],sum);box(out,'ARCHIVO ELIMINADO: '+name,el('pre',a));return}
       const x=parse(a),y=parse(b),la=x?x.lines:clean(a),lb=y?y.lines:clean(b);
       if(la.join('\n')===lb.join('\n')){same++;return}
-      changed++;
+      changed++;alerts(name,la,lb,sum);
       const f=box(out,'MODIFICADO: '+name);
       if(x&&y&&(stages(x).length||stages(y).length)){
         compareStages(x,y,f);
         box(f,'Ver todas las diferencias del archivo',showDiff(diff(la,lb)));
       }else f.append(showDiff(diff(la,lb)));
     });
+    if(!sum.children.length)sum.append(el('p','Nada que coincida con las palabras de riesgo.'));
     info.textContent=changed+' archivos con cambios y '+same+' iguales una vez quitado el ruido.';
     out.append(el('h2','Código repetido en QA'));
     let any=false;
