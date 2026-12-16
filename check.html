@@ -17,6 +17,10 @@ pre div{white-space:pre;min-height:1.45em}.a{background:var(--add)}.d{background
 </style></head><body>
 <h1>Comparador OSB: PROD contra QA</h1>
 <p>Elige los dos .jar (o dos archivos sueltos). Se procesan en tu navegador; la página no envía nada.</p>
+<h2>Leer un pipeline en lenguaje sencillo</h2>
+<p><label>Pipeline o jar <input type="file" id="t"></label><button id="tr">Traducir</button></p>
+<div id="tro"></div>
+<h2>Comparar PROD contra QA</h2>
 <label>PROD <input type="file" id="p"></label>
 <label>QA <input type="file" id="q"></label>
 <label>Ignorar stages o variables que contengan <input id="ign" value="report" size="14"></label>
@@ -174,6 +178,89 @@ const RULES=[
   ['Credencial en DVM',/dvm:lookup\([^)]*(pwd|pass|clave|secret|user|usuario|token|key)/i],
   ['Tracing activo',/tracingEnabled.*true/i],
   ['Validación',/^validate\b|matches\s*\(|\bpattern\b|maxLength/i]];
+// ---- Traductor: pipeline XML -> pasos en lenguaje sencillo
+const kid=(n,t)=>n?[...n.children].filter(c=>c.localName===t):[];
+const find=(n,t)=>{if(!n)return null;for(const c of n.children){if(c.localName===t)return c;const r=find(c,t);if(r)return r}return null};
+const flat=t=>(t||'').replace(/\s+/g,' ').trim();
+const base=r=>(r||'?').split('/').pop();
+const ex=t=>flat(t).replace(/dvm:lookup\(\s*'([^']*)'\s*,\s*'[^']*'\s*,\s*([^,]+?)\s*,\s*'[^']*'\s*,\s*[^)]*\)/g,(m,f,v)=>'DVM '+base(f).replace(/\.dvm$/,'')+'['+v.replace(/^'|'$/g,'')+']')
+  .replace(/fn:/g,'').replace(/\/text\(\)/g,'').replace(/\bexists\(/g,'existe(').replace(/\bnot\(/g,'NO(').replace(/ and /g,' Y ').replace(/ or /g,' O ');
+function exprOf(n){
+  if(!n)return '?';
+  const xs=find(n,'xsltTransform');
+  if(xs){
+    const ps=kid(xs,'param').map(p=>p.getAttribute('name')+'='+ex(p.textContent)).join(', ');
+    return 'transformar con XSLT "'+base((find(xs,'resource')||xs).getAttribute('ref'))+'" (entrada: '+flat(find(xs,'input')?.textContent)+(ps?'; '+ps:'')+')';
+  }
+  const q=find(n,'xqueryText')||find(n,'xpathText');
+  const t=q?ex(q.textContent):flat(n.textContent);
+  return t.startsWith('<')?'XML armado: '+t.slice(0,70)+'…':t.slice(0,200);
+}
+const WARN=/dvm:lookup[^)]*(pwd|pass|clave|secret|token|user|usuario)/i;
+function acts(n,ind,out,ctx){[...(n?n.children:[])].forEach(a=>act(a,ind,out,ctx))}
+function act(a,ind,out,ctx){
+  const t=a.localName,p='  '.repeat(ind),vn=a.getAttribute('varName')||'';
+  if(t==='id'||t==='report'||ctx.ign.some(g=>vn.toLowerCase().includes(g)))return;
+  const put=l=>out.push(p+l+(WARN.test(a.textContent)?'   ⚠ revisar: posible credencial':''));
+  if(t==='assign')put('guardar '+vn+' = '+exprOf(kid(a,'expr')[0]));
+  else if(t==='replace')put('reemplazar '+vn+(a.getAttribute('contents-only')==='true'?' (solo el contenido)':'')+' con '+exprOf(kid(a,'expr')[0]));
+  else if(t==='insert')put('insertar '+exprOf(kid(a,'expr')[0])+' dentro de '+vn+' en "'+ex(find(kid(a,'location')[0],'xpathText')?.textContent)+'" ('+flat(kid(a,'where')[0]?.textContent)+')');
+  else if(t==='delete'){const l=flat(find(kid(a,'location')[0],'xpathText')?.textContent);put('borrar '+vn+(l&&l!=='.'?' en '+l:''))}
+  else if(t==='ifThenElse'){
+    kid(a,'case').forEach((c,i)=>{
+      out.push(p+(i?'SI NO, SI ':'SI ')+ex(find(kid(c,'condition')[0],'xqueryText')?.textContent||''));
+      const ac=kid(c,'actions')[0];ac&&ac.children.length?acts(ac,ind+1,out,ctx):out.push(p+'  (no hace nada)');
+    });
+    const d=kid(a,'default')[0];
+    if(!d)out.push(p+'SI NO: ⚠ no hay default, si ninguna condición se cumple no pasa nada');
+    else{out.push(p+'SI NO:');d.children.length?acts(d,ind+1,out,ctx):out.push(p+'  (no hace nada)')}
+  }
+  else if(t==='wsCallout'){
+    const sv=base(kid(a,'service')[0]?.getAttribute('ref')),rq=flat(find(kid(a,'request')[0],'body')?.textContent),rs=flat(find(kid(a,'response')[0],'body')?.textContent);
+    ctx.svc.add(sv);
+    put('LLAMAR a "'+sv+'", operación '+flat(kid(a,'operation')[0]?.textContent)+' (envía '+rq+'; respuesta en '+rs+')');
+    [['requestTransform','antes de llamar:'],['responseTransform','al recibir la respuesta:']].forEach(([k,l])=>{
+      const x=kid(a,k)[0];if(x&&x.children.length){out.push(p+'  '+l);acts(x,ind+2,out,ctx)}});
+  }
+  else if(t==='transport-headers')kid(a,'header').forEach(h=>put('encabezado '+h.getAttribute('name')+' = '+(h.getAttribute('value')==='expression'?exprOf(h):flat(h.textContent))));
+  else if(t==='Error')put('LANZAR ERROR '+flat(kid(a,'errCode')[0]?.textContent)+' "'+flat(kid(a,'message')[0]?.textContent)+'"');
+  else if(t==='reply')put('RESPONDER al cliente'+(a.getAttribute('isError')==='true'?' con error':''));
+  else put('['+t+(vn?' '+vn:'')+'] '+flat(a.textContent).slice(0,100));
+}
+function readable(src){
+  const d=new DOMParser().parseFromString(src,'application/xml');
+  if(d.querySelector('parsererror')||d.documentElement.localName!=='pipelineEntry')return null;
+  const root=d.documentElement,out=[],ctx={svc:new Set(),ign:IGN},router=find(root,'router'),lab=new Map(),cnt={},
+    NAME={request:'ENTRADA',response:'RESPUESTA',error:'ERROR'},pl=kid(router,'pipeline');
+  pl.forEach(p=>{const ty=p.getAttribute('type');cnt[ty]=(cnt[ty]||0)+1;lab.set(p.getAttribute('name'),(NAME[ty]||ty)+' #'+cnt[ty])});
+  if(/true/.test(find(root,'tracingEnabled')?.textContent||''))out.push('⚠ tracing activado');
+  const eh=router?.getAttribute('errorHandler');if(eh)out.push('Si algo falla en general: pasa a '+lab.get(eh));
+  const seen={};
+  pl.forEach(p=>{
+    const lb=lab.get(p.getAttribute('name'));out.push('','== '+lb+' ==');
+    const st=[...p.getElementsByTagName('*')].filter(e=>e.localName==='stage');
+    if(!st.length)out.push('  (vacío)');
+    st.forEach(sg=>{
+      const nm=sg.getAttribute('name')||'';if(ctx.ign.some(g=>nm.toLowerCase().includes(g)))return;
+      const h=sg.getAttribute('errorHandler');
+      out.push('  Stage "'+nm+'"'+(h?' (si falla pasa a '+lab.get(h)+')':''));
+      acts(kid(sg,'actions')[0],2,out,ctx);
+    });
+  });
+  const dvms=[...new Set([...src.matchAll(/([\w-]+)\.dvm/g)].map(m=>m[1]))];
+  const xs=[...new Set([...src.matchAll(/<[\w:]*resource ref="([^"]+)"/g)].map(m=>base(m[1])))];
+  return ['RESUMEN','  Llama a: '+([...ctx.svc].join(', ')||'nada'),'  Usa transformaciones: '+(xs.join(', ')||'ninguna'),'  Usa DVM: '+(dvms.join(', ')||'ninguno'),''].concat(out).join('\n');
+}
+$('tr').onclick=async()=>{
+  const o=$('tro'),file=$('t').files[0];o.textContent='';
+  IGN=$('ign').value.split(',').map(t=>t.trim().toLowerCase()).filter(Boolean);
+  if(!file)return o.append(el('p','Elige un archivo .pipeline o un jar.'));
+  try{
+    let n=0;(await read(file)).forEach((src,name)=>{const r=readable(src);if(r){n++;box(o,name,el('pre',r)).open=n===1}});
+    if(!n)o.append(el('p','No encontré ningún pipeline en ese archivo.'));
+  }catch(e){o.append(el('p','No se pudo leer: '+e.message))}
+};
+
 let QA=new Map();
 const linesOf=src=>{const t=parse(src);return t?t.lines:clean(src)};
 // Líneas de "from" que no están en "to": mover un bloque no cuenta
@@ -219,33 +306,4 @@ $('go').onclick=async()=>{
     [...new Set([...A.keys(),...B.keys()])].sort().forEach(name=>{
       const a=A.get(name),b=B.get(name);
       if(a===undefined){changed++;rows.push('NUEVO: '+name);alerts(name,[],linesOf(b),sum);box(out,'ARCHIVO NUEVO: '+name,el('pre',b));return}
-      if(b===undefined){changed++;rows.push('ELIMINADO: '+name);alerts(name,linesOf(a),[],sum);box(out,'ARCHIVO ELIMINADO: '+name,el('pre',a));return}
-      const x=parse(a),y=parse(b),la=x?x.lines:clean(a),lb=y?y.lines:clean(b);
-      if(la.join('\n')===lb.join('\n')){same++;return}
-      changed++;alerts(name,la,lb,sum);
-      const ni=only(lb,la).length,no=only(la,lb).length,f=box(out,'');let r=null;
-      if(x&&y&&(stages(x).length||stages(y).length)){r=compareStages(x,y,f);box(f,'Ver todas las diferencias del archivo',showDiff(diff(la,lb)))}
-      else f.append(showDiff(diff(la,lb)));
-      const v=ni||no?'CAMBIO REAL':r&&r.orden?'SOLO ORDEN DE STAGES (puede cambiar la ejecución, revisar)':'SOLO ORDEN DE BLOQUES (probable ruido)';
-      const line=v+': '+name+(ni||no?' (+'+ni+' -'+no+' líneas)':'');
-      f.firstChild.textContent=line;rows.push(line);
-    });
-    if(!sum.children.length)sum.append(el('p','Nada que coincida con las palabras de riesgo.'));
-    verd.append(el('pre',rows.length?rows.join('\n'):'Ningún cambio real: todo era ruido.'));
-    info.textContent=changed+' archivos con diferencias y '+same+' eran puro ruido (IDs, prefijos, report, espacios).';
-    out.append(el('h2','Código repetido en QA'));
-    let any=false;
-    B.forEach((src,name)=>{
-      const t=parse(src);if(!t)return;
-      const tmp=el('div');repeated(t,tmp);
-      if(tmp.children.length){any=true;const f=box(out,name);f.append(...tmp.children)}
-    });
-    if(!any)out.append(el('p','No se encontraron bloques repetidos.'));
-    out.append(el('h2','Condicionales sin default en QA'));
-    const nod=[];
-    B.forEach((src,name)=>{const t=parse(src);if(t)walk(t,(n,p)=>{if(n.tag==='ifThenElse'&&!n.kids.some(k=>k.tag==='default'))nod.push(name+' > '+p.join(' > '))})});
-    out.append(el('pre',nod.length?nod.join('\n'):'Ninguna'));
-  }catch(e){out.append(el('p','No se pudo comparar: '+e.message))}
-};
-</script>
-</body></html>
+      if(b===undefined){changed++;rows.p
