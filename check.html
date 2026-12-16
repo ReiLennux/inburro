@@ -307,3 +307,37 @@ $('go').onclick=async()=>{
       const a=A.get(name),b=B.get(name);
       if(a===undefined){changed++;rows.push('NUEVO: '+name);alerts(name,[],linesOf(b),sum);box(out,'ARCHIVO NUEVO: '+name,el('pre',b));return}
       if(b===undefined){changed++;rows.p
+                            QA=B;const info=el('p'),sum=el('div'),verd=el('div'),rows=[];out.append(info,el('h2','Qué cambió de verdad'),verd,el('h2','Revisa primero (+ agregado, - quitado)'),sum,el('h2','Todos los cambios'));
+    [...new Set([...A.keys(),...B.keys()])].sort().forEach(name=>{
+      const a=A.get(name),b=B.get(name);
+      if(a===undefined){changed++;rows.push('NUEVO: '+name);alerts(name,[],linesOf(b),sum);box(out,'ARCHIVO NUEVO: '+name,el('pre',b));return}
+      if(b===undefined){changed++;rows.push('ELIMINADO: '+name);alerts(name,linesOf(a),[],sum);box(out,'ARCHIVO ELIMINADO: '+name,el('pre',a));return}
+      const x=parse(a),y=parse(b),la=x?x.lines:clean(a),lb=y?y.lines:clean(b);
+      if(la.join('\n')===lb.join('\n')){same++;return}
+      changed++;alerts(name,la,lb,sum);
+      const ni=only(lb,la).length,no=only(la,lb).length,f=box(out,'');let r=null;
+      if(x&&y&&(stages(x).length||stages(y).length)){r=compareStages(x,y,f);const ra=readable(a),rb=readable(b);if(ra&&rb)box(f,'Diferencias en lenguaje sencillo',showDiff(diff(ra.split('\n'),rb.split('\n'))));box(f,'Ver todas las diferencias del archivo',showDiff(diff(la,lb)))}
+      else f.append(showDiff(diff(la,lb)));
+      const v=ni||no?'CAMBIO REAL':r&&r.orden?'SOLO ORDEN DE STAGES (puede cambiar la ejecución, revisar)':'SOLO ORDEN DE BLOQUES (probable ruido)';
+      const line=v+': '+name+(ni||no?' (+'+ni+' -'+no+' líneas)':'');
+      f.firstChild.textContent=line;rows.push(line);
+    });
+    if(!sum.children.length)sum.append(el('p','Nada que coincida con las palabras de riesgo.'));
+    verd.append(el('pre',rows.length?rows.join('\n'):'Ningún cambio real: todo era ruido.'));
+    info.textContent=changed+' archivos con diferencias y '+same+' eran puro ruido (IDs, prefijos, report, espacios).';
+    out.append(el('h2','Código repetido en QA'));
+    let any=false;
+    B.forEach((src,name)=>{
+      const t=parse(src);if(!t)return;
+      const tmp=el('div');repeated(t,tmp);
+      if(tmp.children.length){any=true;const f=box(out,name);f.append(...tmp.children)}
+    });
+    if(!any)out.append(el('p','No se encontraron bloques repetidos.'));
+    out.append(el('h2','Condicionales sin default en QA'));
+    const nod=[];
+    B.forEach((src,name)=>{const t=parse(src);if(t)walk(t,(n,p)=>{if(n.tag==='ifThenElse'&&!n.kids.some(k=>k.tag==='default'))nod.push(name+' > '+p.join(' > '))})});
+    out.append(el('pre',nod.length?nod.join('\n'):'Ninguna'));
+  }catch(e){out.append(el('p','No se pudo comparar: '+e.message))}
+};
+</script>
+</body></html>
