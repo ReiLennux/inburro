@@ -1,0 +1,415 @@
+{
+  "package": "Microsoft.AspNetCore.Server.Kestrel.Core",
+  "sourceVersion": "2.1.25",
+  "targetVersion": "2.3.6",
+  "cves": [
+    {
+      "id": "CVE-2025-55315",
+      "aliases": [
+        "GHSA-5rrx-jjjq-q2r5",
+        "BIT-aspnet-core-2025-55315"
+      ],
+      "severity": "critical",
+      "cvss": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:L (9.9)",
+      "summary": "Inconsistent interpretation of HTTP requests (HTTP request/response smuggling) in ASP.NET Core allows an authorized attacker to bypass a security feature over a network."
+    }
+  ],
+  "patchedVersion": "2.3.6",
+  "breakingChanges": {
+    "detected": false,
+    "apiPublic": "Sin cambios de API publica frente a 2.1.25; 2.3 es re-versionado de 2.1 (dotnet/aspnetcore#58598).",
+    "packaging": "2.3.6 publica solo netstandard2.0 (2.1.25 publicaba netcoreapp2.1 y netstandard2.0). .NET Core 2.x no esta soportado; 2.3 se soporta en .NET Framework.",
+    "dependencies": "Dependencias elevadas a Microsoft.Extensions.* 8.0.x y System.* 4.6.0/6.1.0/5.0.0; revisar referencias directas fijadas a versiones 2.1.x/4.5.x (posible NU1605)."
+  },
+  "targetFrameworks": {
+    "netstandard2.0": {
+      "targetFramework": ".NETStandard2.0",
+      "directDependencies": [
+        {
+          "id": "Microsoft.AspNetCore.Hosting.Abstractions",
+          "range": "[2.3.0, )"
+        },
+        {
+          "id": "Microsoft.AspNetCore.Server.Kestrel.Transport.Abstractions",
+          "range": "[2.3.0, )"
+        },
+        {
+          "id": "Microsoft.AspNetCore.WebUtilities",
+          "range": "[2.3.0, )"
+        },
+        {
+          "id": "Microsoft.Extensions.Configuration",
+          "range": "[8.0.0, )"
+        },
+        {
+          "id": "Microsoft.Extensions.Configuration.Binder",
+          "range": "[8.0.2, )"
+        },
+        {
+          "id": "Microsoft.Extensions.Logging.Abstractions",
+          "range": "[8.0.2, )"
+        },
+        {
+          "id": "Microsoft.Extensions.Options",
+          "range": "[8.0.2, )"
+        },
+        {
+          "id": "Microsoft.Net.Http.Headers",
+          "range": "[2.3.0, )"
+        },
+        {
+          "id": "System.Memory",
+          "range": "[4.6.0, )"
+        },
+        {
+          "id": "System.Numerics.Vectors",
+          "range": "[4.6.0, )"
+        },
+        {
+          "id": "System.Runtime.CompilerServices.Unsafe",
+          "range": "[6.1.0, )"
+        },
+        {
+          "id": "System.Security.Cryptography.Cng",
+          "range": "[5.0.0, )"
+        },
+        {
+          "id": "System.Threading.Tasks.Extensions",
+          "range": "[4.6.0, )"
+        }
+      ],
+      "dependencyTree": "Microsoft.AspNetCore.Server.Kestrel.Core 2.3.6 (.NETStandard2.0)\n├─ Microsoft.AspNetCore.Hosting.Abstractions 2.3.0\n│  ├─ Microsoft.AspNetCore.Hosting.Server.Abstractions 2.3.0\n│  │  ├─ Microsoft.AspNetCore.Http.Features 2.3.0\n│  │  │  └─ Microsoft.Extensions.Primitives 8.0.0\n│  │  │     ├─ System.Memory 4.6.0\n│  │  │     │  ├─ System.Buffers 4.6.0\n│  │  │     │  ├─ System.Numerics.Vectors 4.6.0\n│  │  │     │  └─ System.Runtime.CompilerServices.Unsafe 6.1.0\n│  │  │     └─ System.Runtime.CompilerServices.Unsafe 6.1.0 (repetido)\n│  │  └─ Microsoft.Extensions.Configuration.Abstractions 8.0.0\n│  │     └─ Microsoft.Extensions.Primitives 8.0.0 (repetido)\n│  ├─ Microsoft.AspNetCore.Http.Abstractions 2.3.0\n│  │  ├─ Microsoft.AspNetCore.Http.Features 2.3.0 (repetido)\n│  │  └─ System.Text.Encodings.Web 8.0.0\n│  │     ├─ System.Buffers 4.6.0 (repetido)\n│  │     ├─ System.Memory 4.6.0 (repetido)\n│  │     └─ System.Runtime.CompilerServices.Unsafe 6.1.0 (repetido)\n│  └─ Microsoft.Extensions.Hosting.Abstractions 8.0.1\n│     ├─ Microsoft.Bcl.AsyncInterfaces 8.0.0\n│     │  └─ System.Threading.Tasks.Extensions 4.6.0\n│     │     └─ System.Runtime.CompilerServices.Unsafe 6.1.0 (repetido)\n│     ├─ Microsoft.Extensions.Configuration.Abstractions 8.0.0 (repetido)\n│     ├─ Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2\n│     │  ├─ Microsoft.Bcl.AsyncInterfaces 8.0.0 (repetido)\n│     │  └─ System.Threading.Tasks.Extensions 4.6.0 (repetido)\n│     ├─ Microsoft.Extensions.Diagnostics.Abstractions 8.0.1\n│     │  ├─ Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2 (repetido)\n│     │  ├─ Microsoft.Extensions.Options 8.0.2\n│     │  │  ├─ Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2 (repetido)\n│     │  │  ├─ Microsoft.Extensions.Primitives 8.0.0 (repetido)\n│     │  │  └─ System.ComponentModel.Annotations 5.0.0\n│     │  ├─ System.Diagnostics.DiagnosticSource 8.0.1\n│     │  │  ├─ System.Memory 4.6.0 (repetido)\n│     │  │  └─ System.Runtime.CompilerServices.Unsafe 6.1.0 (repetido)\n│     │  ├─ System.Buffers 4.6.0 (repetido)\n│     │  └─ System.Memory 4.6.0 (repetido)\n│     ├─ Microsoft.Extensions.FileProviders.Abstractions 8.0.0\n│     │  └─ Microsoft.Extensions.Primitives 8.0.0 (repetido)\n│     ├─ Microsoft.Extensions.Logging.Abstractions 8.0.2\n│     │  ├─ Microsoft.Extensions.DependencyInjection.Abstractions 8.0.2 (repetido)\n│     │  ├─ System.Diagnostics.DiagnosticSource 8.0.1 (repetido)\n│     │  ├─ System.Buffers 4.6.0 (repetido)\n│     │  └─ System.Memory 4.6.0 (repetido)\n│     └─ System.Threading.Tasks.Extensions 4.6.0 (repetido)\n├─ Microsoft.AspNetCore.Server.Kestrel.Transport.Abstractions 2.3.0\n│  ├─ Microsoft.AspNetCore.Connections.Abstractions 2.3.0\n│  │  ├─ Microsoft.AspNetCore.Http.Features 2.3.0 (repetido)\n│  │  └─ System.IO.Pipelines 8.0.0\n│  │     ├─ System.Buffers 4.6.0 (repetido)\n│  │     ├─ System.Memory 4.6.0 (repetido)\n│  │     └─ System.Threading.Tasks.Extensions 4.6.0 (repetido)\n│  └─ System.IO.Pipelines 8.0.0 (repetido)\n├─ Microsoft.AspNetCore.WebUtilities 2.3.0\n│  ├─ Microsoft.Net.Http.Headers 2.3.0\n│  │  ├─ Microsoft.Extensions.Primitives 8.0.0 (repetido)\n│  │  └─ System.Buffers 4.6.0 (repetido)\n│  └─ System.Text.Encodings.Web 8.0.0 (repetido)\n├─ Microsoft.Extensions.Configuration 8.0.0\n│  ├─ Microsoft.Extensions.Configuration.Abstractions 8.0.0 (repetido)\n│  └─ Microsoft.Extensions.Primitives 8.0.0 (repetido)\n├─ Microsoft.Extensions.Configuration.Binder 8.0.2\n│  └─ Microsoft.Extensions.Configuration.Abstractions 8.0.0 (repetido)\n├─ Microsoft.Extensions.Logging.Abstractions 8.0.2 (repetido)\n├─ Microsoft.Extensions.Options 8.0.2 (repetido)\n├─ Microsoft.Net.Http.Headers 2.3.0 (repetido)\n├─ System.Memory 4.6.0 (repetido)\n├─ System.Numerics.Vectors 4.6.0 (repetido)\n├─ System.Runtime.CompilerServices.Unsafe 6.1.0 (repetido)\n├─ System.Security.Cryptography.Cng 5.0.0\n└─ System.Threading.Tasks.Extensions 4.6.0 (repetido)",
+      "resolvedPackages": [
+        {
+          "id": "Microsoft.AspNetCore.Connections.Abstractions",
+          "version": "2.3.0"
+        },
+        {
+          "id": "Microsoft.AspNetCore.Hosting.Abstractions",
+          "version": "2.3.0"
+        },
+        {
+          "id": "Microsoft.AspNetCore.Hosting.Server.Abstractions",
+          "version": "2.3.0"
+        },
+        {
+          "id": "Microsoft.AspNetCore.Http.Abstractions",
+          "version": "2.3.0"
+        },
+        {
+          "id": "Microsoft.AspNetCore.Http.Features",
+          "version": "2.3.0"
+        },
+        {
+          "id": "Microsoft.AspNetCore.Server.Kestrel.Transport.Abstractions",
+          "version": "2.3.0"
+        },
+        {
+          "id": "Microsoft.AspNetCore.WebUtilities",
+          "version": "2.3.0"
+        },
+        {
+          "id": "Microsoft.Bcl.AsyncInterfaces",
+          "version": "8.0.0"
+        },
+        {
+          "id": "Microsoft.Extensions.Configuration",
+          "version": "8.0.0"
+        },
+        {
+          "id": "Microsoft.Extensions.Configuration.Abstractions",
+          "version": "8.0.0"
+        },
+        {
+          "id": "Microsoft.Extensions.Configuration.Binder",
+          "version": "8.0.2"
+        },
+        {
+          "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+          "version": "8.0.2"
+        },
+        {
+          "id": "Microsoft.Extensions.Diagnostics.Abstractions",
+          "version": "8.0.1"
+        },
+        {
+          "id": "Microsoft.Extensions.FileProviders.Abstractions",
+          "version": "8.0.0"
+        },
+        {
+          "id": "Microsoft.Extensions.Hosting.Abstractions",
+          "version": "8.0.1"
+        },
+        {
+          "id": "Microsoft.Extensions.Logging.Abstractions",
+          "version": "8.0.2"
+        },
+        {
+          "id": "Microsoft.Extensions.Options",
+          "version": "8.0.2"
+        },
+        {
+          "id": "Microsoft.Extensions.Primitives",
+          "version": "8.0.0"
+        },
+        {
+          "id": "Microsoft.Net.Http.Headers",
+          "version": "2.3.0"
+        },
+        {
+          "id": "System.Buffers",
+          "version": "4.6.0"
+        },
+        {
+          "id": "System.ComponentModel.Annotations",
+          "version": "5.0.0"
+        },
+        {
+          "id": "System.Diagnostics.DiagnosticSource",
+          "version": "8.0.1"
+        },
+        {
+          "id": "System.IO.Pipelines",
+          "version": "8.0.0"
+        },
+        {
+          "id": "System.Memory",
+          "version": "4.6.0"
+        },
+        {
+          "id": "System.Numerics.Vectors",
+          "version": "4.6.0"
+        },
+        {
+          "id": "System.Runtime.CompilerServices.Unsafe",
+          "version": "6.1.0"
+        },
+        {
+          "id": "System.Security.Cryptography.Cng",
+          "version": "5.0.0"
+        },
+        {
+          "id": "System.Text.Encodings.Web",
+          "version": "8.0.0"
+        },
+        {
+          "id": "System.Threading.Tasks.Extensions",
+          "version": "4.6.0"
+        }
+      ]
+    }
+  },
+  "packages": [
+    {
+      "id": "Microsoft.AspNetCore.Connections.Abstractions",
+      "version": "2.3.0",
+      "file": "Microsoft.AspNetCore.Connections.Abstractions.2.3.0.nupkg",
+      "bytes": 47443,
+      "sha256": "aaf03d2c3afcbce2da111a3189afca4675667f6ab5e67ece1ca36c058eadeb1c"
+    },
+    {
+      "id": "Microsoft.AspNetCore.Hosting.Abstractions",
+      "version": "2.3.0",
+      "file": "Microsoft.AspNetCore.Hosting.Abstractions.2.3.0.nupkg",
+      "bytes": 44211,
+      "sha256": "82d89131003990ed5b88855a04b8d2ab4fe3555a6223c5b34b5dfacff131d73b"
+    },
+    {
+      "id": "Microsoft.AspNetCore.Hosting.Server.Abstractions",
+      "version": "2.3.0",
+      "file": "Microsoft.AspNetCore.Hosting.Server.Abstractions.2.3.0.nupkg",
+      "bytes": 38882,
+      "sha256": "96d299d362f7717bb6742c7524612dd57f20420c130019f8e50901b11118c5ac"
+    },
+    {
+      "id": "Microsoft.AspNetCore.Http.Abstractions",
+      "version": "2.3.0",
+      "file": "Microsoft.AspNetCore.Http.Abstractions.2.3.0.nupkg",
+      "bytes": 74760,
+      "sha256": "36b005ce4e4873199e464dd9bbeacb72ad3e28a88061fca025b01d22dd99a5f9"
+    },
+    {
+      "id": "Microsoft.AspNetCore.Http.Features",
+      "version": "2.3.0",
+      "file": "Microsoft.AspNetCore.Http.Features.2.3.0.nupkg",
+      "bytes": 51704,
+      "sha256": "4243454b749c0cbcadd17a690134a881b175ada49024dfb04ad72702c4a8509c"
+    },
+    {
+      "id": "Microsoft.AspNetCore.Server.Kestrel.Core",
+      "version": "2.3.6",
+      "file": "Microsoft.AspNetCore.Server.Kestrel.Core.2.3.6.nupkg",
+      "bytes": 202716,
+      "sha256": "f87bf92d04496a95ccfe87b4b753dd6677cc658e2aaa7bb1d7e896ab3b4992c9"
+    },
+    {
+      "id": "Microsoft.AspNetCore.Server.Kestrel.Transport.Abstractions",
+      "version": "2.3.0",
+      "file": "Microsoft.AspNetCore.Server.Kestrel.Transport.Abstractions.2.3.0.nupkg",
+      "bytes": 47589,
+      "sha256": "b11c7e695d4c8e034813bd54b4602c4a138cea11d0e02fb288cf2f64c66b78b6"
+    },
+    {
+      "id": "Microsoft.AspNetCore.WebUtilities",
+      "version": "2.3.0",
+      "file": "Microsoft.AspNetCore.WebUtilities.2.3.0.nupkg",
+      "bytes": 63465,
+      "sha256": "a093043f8e10f429616f26543ed49bf63a90c8927f743e031c4951be462920ea"
+    },
+    {
+      "id": "Microsoft.Bcl.AsyncInterfaces",
+      "version": "8.0.0",
+      "file": "Microsoft.Bcl.AsyncInterfaces.8.0.0.nupkg",
+      "bytes": 99740,
+      "sha256": "f5a5a68b03092ab2abf68843d4a4aea25dfbcbe8dd0f13c625cb779b6fc1927c"
+    },
+    {
+      "id": "Microsoft.Extensions.Configuration",
+      "version": "8.0.0",
+      "file": "Microsoft.Extensions.Configuration.8.0.0.nupkg",
+      "bytes": 191129,
+      "sha256": "f413ec012971ad5f229663028dd6f74e251c9b9bc56719019c023f7cd0521320"
+    },
+    {
+      "id": "Microsoft.Extensions.Configuration.Abstractions",
+      "version": "8.0.0",
+      "file": "Microsoft.Extensions.Configuration.Abstractions.8.0.0.nupkg",
+      "bytes": 149230,
+      "sha256": "e1e0690e47fb309a334d99cec10bf071f81129019c3577b42bf905fa1e5197ca"
+    },
+    {
+      "id": "Microsoft.Extensions.Configuration.Binder",
+      "version": "8.0.2",
+      "file": "Microsoft.Extensions.Configuration.Binder.8.0.2.nupkg",
+      "bytes": 389312,
+      "sha256": "68607456ea02df861a74012aaf0a1a5cb739aa56b9e69b300d5db12d2991ed21"
+    },
+    {
+      "id": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "version": "8.0.2",
+      "file": "Microsoft.Extensions.DependencyInjection.Abstractions.8.0.2.nupkg",
+      "bytes": 278862,
+      "sha256": "51f2df1100245f10da54f0bb7e813f277155117777d4fbbab902214e27372606"
+    },
+    {
+      "id": "Microsoft.Extensions.Diagnostics.Abstractions",
+      "version": "8.0.1",
+      "file": "Microsoft.Extensions.Diagnostics.Abstractions.8.0.1.nupkg",
+      "bytes": 154367,
+      "sha256": "7790d55e103ca89158f586e1663b13aace70e640eec45e6ff860ff59947540bd"
+    },
+    {
+      "id": "Microsoft.Extensions.FileProviders.Abstractions",
+      "version": "8.0.0",
+      "file": "Microsoft.Extensions.FileProviders.Abstractions.8.0.0.nupkg",
+      "bytes": 113833,
+      "sha256": "b904979ade3b5f61c6a159e26af8cb2026cfb43d9179039840c832de5d31b8c5"
+    },
+    {
+      "id": "Microsoft.Extensions.Hosting.Abstractions",
+      "version": "8.0.1",
+      "file": "Microsoft.Extensions.Hosting.Abstractions.8.0.1.nupkg",
+      "bytes": 232336,
+      "sha256": "fdb2152fdbaf050855fca4268c0d598d1ef8b0c7da02505bd79b155ec1831150"
+    },
+    {
+      "id": "Microsoft.Extensions.Logging.Abstractions",
+      "version": "8.0.2",
+      "file": "Microsoft.Extensions.Logging.Abstractions.8.0.2.nupkg",
+      "bytes": 801164,
+      "sha256": "707a5ef17d818186b90f3ba565fab6e2b83c3b62b92e6ab63a22e1a320158097"
+    },
+    {
+      "id": "Microsoft.Extensions.Options",
+      "version": "8.0.2",
+      "file": "Microsoft.Extensions.Options.8.0.2.nupkg",
+      "bytes": 494417,
+      "sha256": "02372575d75d76d37ff5a1fda60ec2944672716b451cb8bd20f7b518684d432b"
+    },
+    {
+      "id": "Microsoft.Extensions.Primitives",
+      "version": "8.0.0",
+      "file": "Microsoft.Extensions.Primitives.8.0.0.nupkg",
+      "bytes": 209772,
+      "sha256": "154f2a8f70d1f1b0dd73573e59e199c7f3c265eaaa9ddc1e64cf5ea5ca578d2a"
+    },
+    {
+      "id": "Microsoft.Net.Http.Headers",
+      "version": "2.3.0",
+      "file": "Microsoft.Net.Http.Headers.2.3.0.nupkg",
+      "bytes": 68813,
+      "sha256": "5d8dceca1293cd455b98c9de829d08c40a60f1cc3ded10fd7970b65de9eb3aa1"
+    },
+    {
+      "id": "System.Buffers",
+      "version": "4.6.0",
+      "file": "System.Buffers.4.6.0.nupkg",
+      "bytes": 67596,
+      "sha256": "736425805075e8895f066b3960bb1308543f41e2a84baa61d5af6675192afc97"
+    },
+    {
+      "id": "System.ComponentModel.Annotations",
+      "version": "5.0.0",
+      "file": "System.ComponentModel.Annotations.5.0.0.nupkg",
+      "bytes": 771145,
+      "sha256": "d29493d541e0a5e13ac49ad87f947e53b0302251f7ad50b74a982e8a523f3008"
+    },
+    {
+      "id": "System.Diagnostics.DiagnosticSource",
+      "version": "8.0.1",
+      "file": "System.Diagnostics.DiagnosticSource.8.0.1.nupkg",
+      "bytes": 517990,
+      "sha256": "ce6c078dc26029c6e49307a91f4dfc421727b16309707cacf8f11b1460b4260a"
+    },
+    {
+      "id": "System.IO.Pipelines",
+      "version": "8.0.0",
+      "file": "System.IO.Pipelines.8.0.0.nupkg",
+      "bytes": 267394,
+      "sha256": "2dda41d6ce2f433b0e3836b188ab2d2e4b39ed7f434c3e43e9c3f1f03135c301"
+    },
+    {
+      "id": "System.Memory",
+      "version": "4.6.0",
+      "file": "System.Memory.4.6.0.nupkg",
+      "bytes": 192800,
+      "sha256": "3a10042b350ce9e11a1fdf4370668ccf6a452c6feafcde0a556aaa881614385a"
+    },
+    {
+      "id": "System.Numerics.Vectors",
+      "version": "4.6.0",
+      "file": "System.Numerics.Vectors.4.6.0.nupkg",
+      "bytes": 136752,
+      "sha256": "7ca4b7b964361e647af6f3610c7a8f2d834eb77aa98e25903976431ef444d475"
+    },
+    {
+      "id": "System.Runtime.CompilerServices.Unsafe",
+      "version": "6.1.0",
+      "file": "System.Runtime.CompilerServices.Unsafe.6.1.0.nupkg",
+      "bytes": 62013,
+      "sha256": "372aaaa51707ba6cd2c69b2044382e0f9486c1d50d1c16e8d0e39dccb4c8cc25"
+    },
+    {
+      "id": "System.Security.Cryptography.Cng",
+      "version": "5.0.0",
+      "file": "System.Security.Cryptography.Cng.5.0.0.nupkg",
+      "bytes": 957764,
+      "sha256": "9ce24fdef76641a600d3b4c8dfbdcebd95fab96b211138a9be2e4aa4bee8131a"
+    },
+    {
+      "id": "System.Text.Encodings.Web",
+      "version": "8.0.0",
+      "file": "System.Text.Encodings.Web.8.0.0.nupkg",
+      "bytes": 374440,
+      "sha256": "21442442457da68d4b0b442caab8a5ab03733ef9dcfb8795beafa10afabc7ef1"
+    },
+    {
+      "id": "System.Threading.Tasks.Extensions",
+      "version": "4.6.0",
+      "file": "System.Threading.Tasks.Extensions.4.6.0.nupkg",
+      "bytes": 74469,
+      "sha256": "3b0201d1da5c767c9fbd35148fa8107ca5b65c5da95ac421ca4c0cd473421ea6"
+    }
+  ],
+  "generatedAt": "2026-12-18T03:33:51Z"
+}
