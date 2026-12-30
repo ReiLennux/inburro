@@ -1,0 +1,328 @@
+{
+  "package": "System.IO.FileSystem.Watcher",
+  "version": "4.3.0",
+  "sourceVersion": "4.3.0",
+  "targetVersion": "4.3.0",
+  "temporary": true,
+  "reason": "Carga temporal solicitada para resolucion offline de dependencias; incluye cierre transitivo para net6.0 (grupo .NETStandard1.3).",
+  "cves": [],
+  "breakingChanges": {
+    "detected": false,
+    "notes": "Carga temporal sin cambio de version."
+  },
+  "targetFrameworks": {
+    "net6.0": {
+      "targetFramework": ".NETStandard1.3",
+      "directDependencies": [
+        {
+          "id": "Microsoft.NETCore.Platforms",
+          "range": "[1.1.0, )"
+        },
+        {
+          "id": "Microsoft.Win32.Primitives",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "runtime.native.System",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Collections",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.IO.FileSystem",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.IO.FileSystem.Primitives",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Resources.ResourceManager",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Runtime",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Runtime.Extensions",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Runtime.Handles",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Runtime.InteropServices",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Text.Encoding",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Threading",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Threading.Overlapped",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Threading.Tasks",
+          "range": "[4.3.0, )"
+        },
+        {
+          "id": "System.Threading.Thread",
+          "range": "[4.3.0, )"
+        }
+      ],
+      "resolvedPackages": [
+        {
+          "id": "Microsoft.NETCore.Platforms",
+          "version": "1.1.0"
+        },
+        {
+          "id": "Microsoft.NETCore.Targets",
+          "version": "1.1.0"
+        },
+        {
+          "id": "Microsoft.Win32.Primitives",
+          "version": "4.3.0"
+        },
+        {
+          "id": "runtime.native.System",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Collections",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Globalization",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.IO",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.IO.FileSystem",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.IO.FileSystem.Primitives",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Reflection",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Reflection.Primitives",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Resources.ResourceManager",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Runtime",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Runtime.Extensions",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Runtime.Handles",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Runtime.InteropServices",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Text.Encoding",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Threading",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Threading.Overlapped",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Threading.Tasks",
+          "version": "4.3.0"
+        },
+        {
+          "id": "System.Threading.Thread",
+          "version": "4.3.0"
+        }
+      ],
+      "dependencyTree": "System.IO.FileSystem.Watcher 4.3.0 (net6.0; grupo .NETStandard1.3)\n├─ Microsoft.NETCore.Platforms 1.1.0\n├─ Microsoft.Win32.Primitives 4.3.0\n│  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  ├─ Microsoft.NETCore.Targets 1.1.0\n│  └─ System.Runtime 4.3.0\n│     ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│     └─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n├─ runtime.native.System 4.3.0\n│  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  └─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n├─ System.Collections 4.3.0\n│  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  └─ System.Runtime 4.3.0 (repetido)\n├─ System.IO.FileSystem 4.3.0\n│  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  ├─ System.IO 4.3.0\n│  │  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  │  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  │  ├─ System.Runtime 4.3.0 (repetido)\n│  │  ├─ System.Text.Encoding 4.3.0\n│  │  │  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  │  │  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  │  │  └─ System.Runtime 4.3.0 (repetido)\n│  │  └─ System.Threading.Tasks 4.3.0\n│  │     ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  │     ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  │     └─ System.Runtime 4.3.0 (repetido)\n│  ├─ System.IO.FileSystem.Primitives 4.3.0\n│  │  └─ System.Runtime 4.3.0 (repetido)\n│  ├─ System.Runtime 4.3.0 (repetido)\n│  ├─ System.Runtime.Handles 4.3.0\n│  │  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  │  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  │  └─ System.Runtime 4.3.0 (repetido)\n│  ├─ System.Text.Encoding 4.3.0 (repetido)\n│  └─ System.Threading.Tasks 4.3.0 (repetido)\n├─ System.IO.FileSystem.Primitives 4.3.0 (repetido)\n├─ System.Resources.ResourceManager 4.3.0\n│  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  ├─ System.Globalization 4.3.0\n│  │  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  │  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  │  └─ System.Runtime 4.3.0 (repetido)\n│  ├─ System.Reflection 4.3.0\n│  │  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  │  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  │  ├─ System.IO 4.3.0 (repetido)\n│  │  ├─ System.Reflection.Primitives 4.3.0\n│  │  │  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  │  │  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  │  │  └─ System.Runtime 4.3.0 (repetido)\n│  │  └─ System.Runtime 4.3.0 (repetido)\n│  └─ System.Runtime 4.3.0 (repetido)\n├─ System.Runtime 4.3.0 (repetido)\n├─ System.Runtime.Extensions 4.3.0\n│  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  └─ System.Runtime 4.3.0 (repetido)\n├─ System.Runtime.Handles 4.3.0 (repetido)\n├─ System.Runtime.InteropServices 4.3.0\n│  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  ├─ Microsoft.NETCore.Targets 1.1.0 (repetido)\n│  ├─ System.Reflection 4.3.0 (repetido)\n│  ├─ System.Reflection.Primitives 4.3.0 (repetido)\n│  ├─ System.Runtime 4.3.0 (repetido)\n│  └─ System.Runtime.Handles 4.3.0 (repetido)\n├─ System.Text.Encoding 4.3.0 (repetido)\n├─ System.Threading 4.3.0\n│  ├─ System.Runtime 4.3.0 (repetido)\n│  └─ System.Threading.Tasks 4.3.0 (repetido)\n├─ System.Threading.Overlapped 4.3.0\n│  ├─ Microsoft.NETCore.Platforms 1.1.0 (repetido)\n│  ├─ System.Resources.ResourceManager 4.3.0 (repetido)\n│  ├─ System.Runtime 4.3.0 (repetido)\n│  └─ System.Runtime.Handles 4.3.0 (repetido)\n├─ System.Threading.Tasks 4.3.0 (repetido)\n└─ System.Threading.Thread 4.3.0\n   └─ System.Runtime 4.3.0 (repetido)"
+    }
+  },
+  "packages": [
+    {
+      "id": "Microsoft.NETCore.Platforms",
+      "version": "1.1.0",
+      "file": "Microsoft.NETCore.Platforms.1.1.0.nupkg",
+      "bytes": 17960,
+      "sha256": "15e338d24b5c39b4099389cc612841eb51ff13c07bb4829f97d39b27420e7023"
+    },
+    {
+      "id": "Microsoft.NETCore.Targets",
+      "version": "1.1.0",
+      "file": "Microsoft.NETCore.Targets.1.1.0.nupkg",
+      "bytes": 18162,
+      "sha256": "d00a90da0312f22365624ac3f81c6d220edc5cc9ebf71647b4a02e3786e37da4"
+    },
+    {
+      "id": "Microsoft.Win32.Primitives",
+      "version": "4.3.0",
+      "file": "Microsoft.Win32.Primitives.4.3.0.nupkg",
+      "bytes": 63333,
+      "sha256": "98134398f5cd4d6e785cb9cf014c0146f90839114ceff8f40f42364b240f0c48"
+    },
+    {
+      "id": "runtime.native.System",
+      "version": "4.3.0",
+      "file": "runtime.native.System.4.3.0.nupkg",
+      "bytes": 16854,
+      "sha256": "64165aa1d9e3bcb5c04d6a575da90581ccba3fe82386c8455e6825acbe710f96"
+    },
+    {
+      "id": "System.Collections",
+      "version": "4.3.0",
+      "file": "System.Collections.4.3.0.nupkg",
+      "bytes": 810001,
+      "sha256": "69f63b554b43eb0ff9998aab71ef2442bbc321f4b61970c834387bdc88f124a7"
+    },
+    {
+      "id": "System.Globalization",
+      "version": "4.3.0",
+      "file": "System.Globalization.4.3.0.nupkg",
+      "bytes": 589136,
+      "sha256": "71a2f4a51985484b1aa1e65e58de414d0b46ac0b5a40fc058bc60e64f646e6b2"
+    },
+    {
+      "id": "System.IO",
+      "version": "4.3.0",
+      "file": "System.IO.4.3.0.nupkg",
+      "bytes": 703652,
+      "sha256": "aeeca74077a414fe703eb0e257284d891217799fc8f4da632b9a54f873c38916"
+    },
+    {
+      "id": "System.IO.FileSystem",
+      "version": "4.3.0",
+      "file": "System.IO.FileSystem.4.3.0.nupkg",
+      "bytes": 274316,
+      "sha256": "bcd2189ef95acae563d167d17d82a90eb843a6d961a75a4df026269557764d7c"
+    },
+    {
+      "id": "System.IO.FileSystem.Primitives",
+      "version": "4.3.0",
+      "file": "System.IO.FileSystem.Primitives.4.3.0.nupkg",
+      "bytes": 94996,
+      "sha256": "2cc9df83c5706afb3d70c9eaf67347f085ad02d49f934fc5cb8b3846df6bd648"
+    },
+    {
+      "id": "System.IO.FileSystem.Watcher",
+      "version": "4.3.0",
+      "file": "System.IO.FileSystem.Watcher.4.3.0.nupkg",
+      "bytes": 193875,
+      "sha256": "a1928dcf6e4721c0c414eb8b5c6e53b3d40987a87f74f074768d06940d9a0fa8"
+    },
+    {
+      "id": "System.Reflection",
+      "version": "4.3.0",
+      "file": "System.Reflection.4.3.0.nupkg",
+      "bytes": 700821,
+      "sha256": "35049946964bbed3d60e5be6308746c5c56ec949f0f76654468d215ec12c8576"
+    },
+    {
+      "id": "System.Reflection.Primitives",
+      "version": "4.3.0",
+      "file": "System.Reflection.Primitives.4.3.0.nupkg",
+      "bytes": 281679,
+      "sha256": "e68830581e2f9504e5de38e4d718e7886da8cdb1488d94cbf6e834bac650b813"
+    },
+    {
+      "id": "System.Resources.ResourceManager",
+      "version": "4.3.0",
+      "file": "System.Resources.ResourceManager.4.3.0.nupkg",
+      "bytes": 85908,
+      "sha256": "89d88e0fddf16dbadbc304a70f898e440f51622fc3fd4e3c79152c9ff5a7586a"
+    },
+    {
+      "id": "System.Runtime",
+      "version": "4.3.0",
+      "file": "System.Runtime.4.3.0.nupkg",
+      "bytes": 7263712,
+      "sha256": "e75f35dd65e9048b2e03a7d4b44e57691423716750dbf966128909b7deeed118"
+    },
+    {
+      "id": "System.Runtime.Extensions",
+      "version": "4.3.0",
+      "file": "System.Runtime.Extensions.4.3.0.nupkg",
+      "bytes": 1060357,
+      "sha256": "c0b0c79a8cebf38bf55b6cd8096631c63d0547424360749545a46e0e6d1b77fa"
+    },
+    {
+      "id": "System.Runtime.Handles",
+      "version": "4.3.0",
+      "file": "System.Runtime.Handles.4.3.0.nupkg",
+      "bytes": 54854,
+      "sha256": "289e5a5e81a9079e98ebe89ea4191da71fc07da243022b71e2fae42ea47b826b"
+    },
+    {
+      "id": "System.Runtime.InteropServices",
+      "version": "4.3.0",
+      "file": "System.Runtime.InteropServices.4.3.0.nupkg",
+      "bytes": 2597020,
+      "sha256": "f2c0c7f965097c247eedee277e97ed8fffa5b2d122662c56501b9e476ce61e02"
+    },
+    {
+      "id": "System.Text.Encoding",
+      "version": "4.3.0",
+      "file": "System.Text.Encoding.4.3.0.nupkg",
+      "bytes": 327281,
+      "sha256": "19cb475462d901afebaa404d86c0469ec89674acafe950ee6d8a4692e3a404b8"
+    },
+    {
+      "id": "System.Threading",
+      "version": "4.3.0",
+      "file": "System.Threading.4.3.0.nupkg",
+      "bytes": 708088,
+      "sha256": "643437751e29cd5c266aa060e2169c65a55e9d0ff7c8017fb95ec15d95e38967"
+    },
+    {
+      "id": "System.Threading.Overlapped",
+      "version": "4.3.0",
+      "file": "System.Threading.Overlapped.4.3.0.nupkg",
+      "bytes": 167673,
+      "sha256": "b545f4f7d082864a96887c8fff57b88c66336408e022d84c39d32688e18c50d9"
+    },
+    {
+      "id": "System.Threading.Tasks",
+      "version": "4.3.0",
+      "file": "System.Threading.Tasks.4.3.0.nupkg",
+      "bytes": 840017,
+      "sha256": "679ad77c9d445e9dc6df620a646899ea4a0c8d1bb49fc0b5346af0a5d21e9f8c"
+    },
+    {
+      "id": "System.Threading.Thread",
+      "version": "4.3.0",
+      "file": "System.Threading.Thread.4.3.0.nupkg",
+      "bytes": 98902,
+      "sha256": "a4cb3a44d142de740e1b3f44a887325a63bc60b6aa6b2faafd075ee61a8f5d78"
+    }
+  ],
+  "generatedAt": "2026-12-29T00:50:00Z"
+}
