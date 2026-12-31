@@ -1,0 +1,43 @@
+{
+  "package": "Oracle.ManagedDataAccess.Core",
+  "version": "2.19.80",
+  "sourceVersion": "2.19.80",
+  "targetVersion": "2.19.80",
+  "temporary": true,
+  "reason": "Carga temporal solicitada explicitamente por el usuario; compatible con netcoreapp3.1 (activo netstandard2.0) y con Oracle.EntityFrameworkCore 3.19.80.",
+  "targetFrameworkRequested": "netcoreapp3.1",
+  "cves": [
+    {
+      "id": "GHSA-5pm2-9mr2-3frq",
+      "cve": "CVE-2023-21893",
+      "severity": "CVSS 3.1 7.5 (alto)",
+      "url": "https://osv.dev/vulnerability/GHSA-5pm2-9mr2-3frq",
+      "affected": "Oracle.ManagedDataAccess.Core 2.19.0 - 2.19.179",
+      "fixed": "2.19.180",
+      "affectedPackage": "Oracle.ManagedDataAccess.Core",
+      "packageVersion": "2.19.80"
+    }
+  ],
+  "breakingChanges": {
+    "detected": false,
+    "notes": "Misma linea 2.19.x; alternativa corregida 2.19.180 sin breaking changes conocidos."
+  },
+  "targetFrameworks": {
+    "netcoreapp3.1": {
+      "activeGroup": "lib/netstandard2.0",
+      "directDependencies": [],
+      "resolvedPackages": [],
+      "dependencyTree": "Oracle.ManagedDataAccess.Core 2.19.80 (netcoreapp3.1; activo lib/netstandard2.0; sin dependencias)"
+    }
+  },
+  "packages": [
+    {
+      "id": "Oracle.ManagedDataAccess.Core",
+      "version": "2.19.80",
+      "file": "Oracle.ManagedDataAccess.Core.2.19.80.nupkg",
+      "bytes": 2819483,
+      "sha256": "37f7d9a16298d1df13dc8922eeeb4bedd1039bfca3db8664d5cc6ee64f1d51d3"
+    }
+  ],
+  "generatedAt": "2026-12-30T00:55:00Z"
+}
