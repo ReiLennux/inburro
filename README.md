@@ -1,4 +1,4 @@
-# 🧰 inburro — Paquetes NuGet offline y utilidades para Oracle Service Bus
+# inburro — Paquetes NuGet offline y utilidades para Oracle Service Bus
 
 <div align="center">
 
@@ -13,7 +13,7 @@
 
 ---
 
-## 📖 Descripción
+## Descripción
 
 `inburro` reúne material de apoyo para trabajar sin conexión con dependencias .NET y para revisar integraciones en Oracle Service Bus. Incluye:
 
@@ -23,7 +23,7 @@
 
 ---
 
-## ✨ Características destacadas
+## Características destacadas
 
 - **Fuente NuGet local**: los `.nupkg` están organizados por paquete y versión para apuntar NuGet a `dependabot/packages`.
 - **Manifiestos verificables**: cada paquete tiene versión origen/destino, CVEs, breaking changes, frameworks objetivo, cierre transitivo, lista de paquetes y hashes SHA-256.
@@ -35,7 +35,7 @@
 
 ---
 
-## 📦 Paquetes incluidos
+## Paquetes incluidos
 
 | Paquete | Versión origen → destino | Tipo | Paquetes en el cierre | CVEs detectados | Target solicitado |
 | --- | --- | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ Cada fila tiene su manifiesto en `dependabot/manifests/<Paquete>.json` y su repo
 
 ---
 
-## 🗂️ Contenido del repositorio
+## Contenido del repositorio
 
 ```text
 inburro/
@@ -90,7 +90,7 @@ NuGet busca recursivamente en fuentes locales, por lo que la estructura `package
 
 ---
 
-## 🔍 Comparador OSB (`check.html`)
+## Comparador OSB (`check.html`)
 
 Abre el archivo directamente en un navegador moderno. No requiere servidor, build ni internet; la página declara `Content-Security-Policy` con `default-src 'none'` y procesa los archivos en memoria.
 
@@ -105,7 +105,7 @@ La comparación ignora IDs, prefijos de namespace y espacios que cambian sin afe
 
 ---
 
-## 📘 Guía OSB (`osb.md`)
+## Guía OSB (`osb.md`)
 
 Resumen en español de los archivos de un proyecto OSB:
 
@@ -115,11 +115,11 @@ Resumen en español de los archivos de un proyecto OSB:
 - **Seguridad y conexiones**: cuentas `.sa`, certificados `.skp`, políticas y adaptadores `.jca`.
 - **Empaquetado**: cómo se agrupan los archivos dentro del jar.
 
-Las marcas ✅ y ❓ indican, respectivamente, etiquetas observadas en pipelines reales y puntos de conocimiento general pendientes de confirmar.
+Las marcas  y  indican, respectivamente, etiquetas observadas en pipelines reales y puntos de conocimiento general pendientes de confirmar.
 
 ---
 
-## ⚙️ Requisitos
+## Requisitos
 
 - Un navegador moderno para `check.html`.
 - Acceso de lectura a `dependabot/packages` si se usa como fuente NuGet local.
@@ -127,7 +127,7 @@ Las marcas ✅ y ❓ indican, respectivamente, etiquetas observadas en pipelines
 
 ---
 
-## 📌 Alcance y limitaciones
+## Alcance y limitaciones
 
 - Los paquetes son una caché puntual para escenarios concretos, no un espejo completo de NuGet.
 - Los reportes reflejan la fecha y el alcance indicados en cada archivo; no son una auditoría continua.
