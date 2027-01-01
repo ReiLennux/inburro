@@ -115,7 +115,7 @@ Resumen en español de los archivos de un proyecto OSB:
 - **Seguridad y conexiones**: cuentas `.sa`, certificados `.skp`, políticas y adaptadores `.jca`.
 - **Empaquetado**: cómo se agrupan los archivos dentro del jar.
 
-Las marcas  y  indican, respectivamente, etiquetas observadas en pipelines reales y puntos de conocimiento general pendientes de confirmar.
+El documento marca con `(verificado)` las etiquetas observadas en pipelines reales y con `(por confirmar)` los puntos de conocimiento general pendientes de confirmar.
 
 ---
 

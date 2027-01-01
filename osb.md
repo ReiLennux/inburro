@@ -2,7 +2,7 @@
 
 Nombres: **proyecto / jar exportado**. Los prefijos (`con:`, `con1:`, `ser:`...) son apodos que se generan solos: lee solo lo que va después de los dos puntos.
 
-Marcas: ✅ etiqueta vista en pipelines reales de revisiones pasadas · ❓ de conocimiento general, confírmala abriendo un archivo de tu jar.
+Marcas: (verificado) = etiqueta vista en pipelines reales de revisiones pasadas · (por confirmar) = de conocimiento general, confírmala abriendo un archivo de tu jar.
 
 ---
 
@@ -41,24 +41,24 @@ Si algo falla en cualquier punto: PIPELINE de tipo "error" (errorHandler)
 
 | Archivo | Lo usa... | Cómo se referencia |
 |---|---|---|
-| `.pipeline` | el `.proxy` | por ruta `ref="Proyecto/.../Pipeline"` ❓ |
+| `.pipeline` | el `.proxy` | por ruta `ref="Proyecto/.../Pipeline"` (por confirmar) |
 | stage | nadie: vive dentro de su pipeline | se ejecuta en orden |
-| pipeline de error | un `router` o `stage` | `errorHandler="error-N..."` ✅ |
-| `.bix` | el pipeline | `service ref=` en `wsCallout` o `route` ✅ |
-| `.xqy` / `.xsl` | el pipeline | `resource ref=` ✅ |
-| `.dvm` | un XQuery | `dvm:lookup('ruta.dvm', ...)` ✅ |
-| `.wsdl` | proxy, pipeline y bix | `wsdl ref=` ✅ |
-| `.xsd` | el WSDL u otro XSD | `import` / `include` ❓ |
-| `.sa` | el `.bix` | cuenta configurada en el servicio ❓ |
-| `.skp` | `.proxy` o `.bix` | para HTTPS o firma ❓ |
-| `.wspolicy` | `.proxy` o `.bix` | política adjunta ❓ |
+| pipeline de error | un `router` o `stage` | `errorHandler="error-N..."` (verificado) |
+| `.bix` | el pipeline | `service ref=` en `wsCallout` o `route` (verificado) |
+| `.xqy` / `.xsl` | el pipeline | `resource ref=` (verificado) |
+| `.dvm` | un XQuery | `dvm:lookup('ruta.dvm', ...)` (verificado) |
+| `.wsdl` | proxy, pipeline y bix | `wsdl ref=` (verificado) |
+| `.xsd` | el WSDL u otro XSD | `import` / `include` (por confirmar) |
+| `.sa` | el `.bix` | cuenta configurada en el servicio (por confirmar) |
+| `.skp` | `.proxy` o `.bix` | para HTTPS o firma (por confirmar) |
+| `.wspolicy` | `.proxy` o `.bix` | política adjunta (por confirmar) |
 
 ---
 
 ## 2. Servicios y lógica
 
 ### `.proxy` / `.ProxyService`: la puerta de entrada
-Recibe lo que manda el cliente. Define por dónde entra y quién puede pasar. ❓
+Recibe lo que manda el cliente. Define por dónde entra y quién puede pasar. (por confirmar)
 
 | Etiqueta | Qué significa |
 |---|---|
@@ -71,7 +71,7 @@ Recibe lo que manda el cliente. Define por dónde entra y quién puede pasar. �
 **Seguridad:** exige autenticación, usa HTTPS, qué políticas tiene.
 
 ### `.pipeline` / `.Pipeline`: la lógica paso a paso
-Es una receta: una lista de stages que se ejecutan en orden. ✅
+Es una receta: una lista de stages que se ejecutan en orden. (verificado)
 
 **Estructura**
 
@@ -102,14 +102,14 @@ Es una receta: una lista de stages que se ejecutan en orden. ✅
 | `Error` → `errCode`, `message` | Lanza un error |
 | `reply isError=` | Responde al cliente (con éxito o error) |
 | `report` → `labels` | Registro interno (se ignora en esta revisión) |
-| `validate` ❓ | Valida contra un esquema |
-| `javaCallout` ❓ | Ejecuta Java |
-| `route` ❓ | Llamada principal al backend |
+| `validate` (por confirmar) | Valida contra un esquema |
+| `javaCallout` (por confirmar) | Ejecuta Java |
+| `route` (por confirmar) | Llamada principal al backend |
 
 **Seguridad:** credenciales armadas en `xqueryText` o `dvm:lookup`, `tracingEnabled=true`, `ifThenElse` sin `default`, `$fault` o `$body` devueltos al cliente, `http://` en destinos, falta de `validate`.
 
 ### `.bix`, `.biz` / `.BusinessService`: la salida al backend
-Define *cómo* llamar a un backend, como un cliente HTTP ya configurado. ❓
+Define *cómo* llamar a un backend, como un cliente HTTP ya configurado. (por confirmar)
 
 | Etiqueta | Qué significa |
 |---|---|
@@ -122,13 +122,13 @@ Define *cómo* llamar a un backend, como un cliente HTTP ya configurado. ❓
 **Seguridad:** `http://`, sin timeouts, reintentos altos, usuario o contraseña escritos.
 
 ### `.flow` / `.Flow`: Split-Join
-Llamadas en paralelo y unión de respuestas. ❓
+Llamadas en paralelo y unión de respuestas. (por confirmar)
 
 ---
 
 ## 3. Datos y transformación
 
-### `.wsdl`: el contrato SOAP ❓
+### `.wsdl`: el contrato SOAP (por confirmar)
 | Etiqueta | Qué significa |
 |---|---|
 | `definitions` | Raíz |
@@ -140,10 +140,10 @@ Llamadas en paralelo y unión de respuestas. ❓
 
 **Seguridad:** operaciones que no deberían exponerse.
 
-### `.wadl`: el contrato REST ❓
+### `.wadl`: el contrato REST (por confirmar)
 `resource`, `method`, `param`, `request`, `response`.
 
-### `.xsd` / `.XMLSchema`: la forma de los datos ❓
+### `.xsd` / `.XMLSchema`: la forma de los datos (por confirmar)
 | Etiqueta | Qué significa |
 |---|---|
 | `schema` | Raíz y `targetNamespace` |
@@ -156,18 +156,18 @@ Llamadas en paralelo y unión de respuestas. ❓
 
 **Seguridad:** campos de texto sin `pattern` ni `maxLength`; `maxOccurs="unbounded"` sin límite.
 
-### `.dvm` / `.DVM`: tabla de equivalencias ❓
+### `.dvm` / `.DVM`: tabla de equivalencias (por confirmar)
 `dvm` → `columns` → `column`; `rows` → `row` → `cell`. Se consulta con `dvm:lookup(ruta, columna_origen, valor, columna_destino, defecto)`.
 **Seguridad:** usuarios, contraseñas, tokens o llaves dentro de las celdas.
 
-### `.xqy`, `.xq` / `.Xquery` ❓
+### `.xqy`, `.xq` / `.Xquery` (por confirmar)
 `declare namespace`, `declare variable`, `declare function`, `for / let / where / return`, `if / then / else`. En un pipeline también puede venir dentro de `xqueryText`, a veces en `CDATA`.
 **Seguridad:** secretos escritos, datos del usuario concatenados en una consulta.
 
-### `.xsl`, `.xslt` / `.XSLT` ❓
+### `.xsl`, `.xslt` / `.XSLT` (por confirmar)
 `stylesheet`, `template`, `param`, `value-of`, `apply-templates`.
 
-### `.nxsd`, `.mfl` / `.MFL`, `.xref`, `.dtd`, `.xml` ❓
+### `.nxsd`, `.mfl` / `.MFL`, `.xref`, `.dtd`, `.xml` (por confirmar)
 Formatos no XML (posiciones y separadores), cruce de IDs entre sistemas, estructura antigua y datos auxiliares.
 
 ---
@@ -176,11 +176,11 @@ Formatos no XML (posiciones y separadores), cruce de IDs entre sistemas, estruct
 
 | Archivo | Para qué sirve | Qué buscar adentro |
 |---|---|---|
-| `.sa` / `.ServiceAccount` ❓ | Cuenta con la que OSB se autentica | Tipo (estática o por usuario), usuario, privilegios |
-| `.skp` / `.ServiceKeyProvider` ❓ | Llaves y certificados | Alias, referencias a certificados |
-| `.wspolicy` / `.WSPolicy` ❓ | Reglas de firma, cifrado, autenticación | Qué cubre y a qué servicio se adjunta |
-| `.jca` / `.JCA` ❓ | Adaptador a BD, archivos, FTP o colas | Conexión, operación, SQL |
-| `.jndi`, `.smtp`, `.proxyserver`, `.alert` ❓ | JNDI, correo, proxy de red, alertas | Host, puerto, usuario |
+| `.sa` / `.ServiceAccount` (por confirmar) | Cuenta con la que OSB se autentica | Tipo (estática o por usuario), usuario, privilegios |
+| `.skp` / `.ServiceKeyProvider` (por confirmar) | Llaves y certificados | Alias, referencias a certificados |
+| `.wspolicy` / `.WSPolicy` (por confirmar) | Reglas de firma, cifrado, autenticación | Qué cubre y a qué servicio se adjunta |
+| `.jca` / `.JCA` (por confirmar) | Adaptador a BD, archivos, FTP o colas | Conexión, operación, SQL |
+| `.jndi`, `.smtp`, `.proxyserver`, `.alert` (por confirmar) | JNDI, correo, proxy de red, alertas | Host, puerto, usuario |
 
 ---
 
@@ -204,4 +204,4 @@ Formatos no XML (posiciones y separadores), cruce de IDs entre sistemas, estruct
 3. [Understanding Oracle Service Bus Security](https://docs.oracle.com/middleware/1213/osb/develop/GUID-138325F7-3B39-4738-B0FE-A0F9F5A5352D.htm): seguridad de entrada y salida.
 4. [Securing Business and Proxy Services (14.1.2)](https://docs.oracle.com/en/middleware/soa-suite/service-bus/14.1.2/develop/securing-business-and-proxy-services.html): políticas OWSM.
 
-**Alcance:** las etiquetas marcadas con ✅ salen de pipelines reales. Las marcadas con ❓ y los enlaces no los he comprobado uno por uno contra cada versión; confírmalas abriendo tu propio jar.
+**Alcance:** las etiquetas marcadas como (verificado) salen de pipelines reales. Las marcadas como (por confirmar) y los enlaces no los he comprobado uno por uno contra cada versión; confírmalas abriendo tu propio jar.
